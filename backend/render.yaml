@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: choreplay-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: >
+      flask --app run db upgrade &&
+      flask --app run seed &&
+      gunicorn "run:app" --bind 0.0.0.0:$PORT --workers 4
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: choreplay-db
+          property: connectionString
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads/proofs
+      - key: CORS_ORIGINS
+        value: "*"
+
+databases:
+  - name: choreplay-db
+    plan: free
+    databaseName: choreplay_db
